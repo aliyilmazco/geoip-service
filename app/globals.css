@@ -1,0 +1,623 @@
+/* Two colors and two typefaces, the same language as aliyilmaz.co. */
+:root {
+  color-scheme: light;
+  --paper: rgb(242 234 212);
+  --ink: rgb(0 0 242);
+  --ink-soft: rgb(55 75 168);
+  --rule: rgb(0 0 242 / 0.28);
+  --error: rgb(176 26 26);
+  --display: var(--font-display), "Times New Roman", serif;
+  --mono: var(--font-mono), "Courier New", monospace;
+  --gutter: clamp(1.25rem, 3.5vw, 3.5rem);
+  --header: 4rem;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  background: var(--paper);
+  /* Keep room for the scrollbar, so opening a row never moves the page. */
+  scrollbar-gutter: stable;
+  -webkit-text-size-adjust: 100%;
+}
+
+@supports not (scrollbar-gutter: stable) {
+  html {
+    overflow-y: scroll;
+  }
+}
+
+/* Scrollbars are a thin line of ink on paper. */
+@media (hover: hover) and (pointer: fine) {
+  ::-webkit-scrollbar {
+    width: 12px;
+    height: 12px;
+  }
+
+  ::-webkit-scrollbar-track,
+  ::-webkit-scrollbar-corner {
+    background: var(--paper);
+  }
+
+  ::-webkit-scrollbar-thumb {
+    min-height: 3rem;
+    border: 4px solid transparent;
+    background: var(--ink-soft) content-box;
+  }
+
+  ::-webkit-scrollbar-thumb:hover {
+    background-color: var(--ink);
+  }
+}
+
+/* Chrome would drop the rules above if it saw these, so only Firefox gets them. */
+@supports not selector(::-webkit-scrollbar) {
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: var(--ink-soft) var(--paper);
+  }
+}
+
+body {
+  margin: 0;
+  min-width: 20rem;
+  color: var(--ink);
+  background: var(--paper);
+  font-family: var(--mono);
+  font-size: 1rem;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}
+
+h1,
+h2,
+p,
+dl,
+dd,
+ul,
+figure,
+pre {
+  margin: 0;
+}
+
+ul {
+  padding: 0;
+  list-style: none;
+}
+
+a {
+  color: inherit;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.25em;
+}
+
+button,
+input {
+  border-radius: 0;
+  color: inherit;
+  font: inherit;
+  touch-action: manipulation;
+}
+
+:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 3px;
+}
+
+::selection {
+  color: var(--paper);
+  background: var(--ink);
+}
+
+/* Header */
+
+.site-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: var(--header);
+  padding-inline: var(--gutter);
+  border-bottom: 1px solid var(--rule);
+}
+
+.site-header a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+  text-decoration: none;
+}
+
+.site-header nav {
+  display: flex;
+  gap: 1.75rem;
+}
+
+.site-header nav a:hover,
+.site-header nav a[aria-current] {
+  text-decoration: underline;
+}
+
+.site-header .wordmark {
+  font-family: var(--display);
+  font-size: 1.75rem;
+  line-height: 1;
+}
+
+/* Lookup page: the answer on the left, its place on the right */
+
+.lookup {
+  display: grid;
+}
+
+.lookup-main,
+.lookup-details {
+  min-width: 0;
+  padding-inline: var(--gutter);
+}
+
+.lookup-main {
+  padding-block: clamp(1.75rem, 4vh, 3rem) clamp(2rem, 5vh, 3.5rem);
+}
+
+.search label,
+.answer-label {
+  color: var(--ink-soft);
+}
+
+.search-row {
+  display: flex;
+  margin-top: 0.5rem;
+  border: 1px solid var(--ink);
+}
+
+.search-row:focus-within {
+  outline: 2px solid var(--ink);
+  outline-offset: 2px;
+}
+
+.search-row input {
+  flex: 1;
+  min-width: 0;
+  min-height: 3rem;
+  padding: 0 1rem;
+  border: 0;
+  outline: 0;
+  background: transparent;
+}
+
+.search-row input::placeholder {
+  color: var(--ink-soft);
+  opacity: 0.8;
+}
+
+.search-row button {
+  min-width: clamp(5.5rem, 24%, 8rem);
+  padding: 0 0.75rem;
+  border: 0;
+  color: var(--paper);
+  background: var(--ink);
+  cursor: pointer;
+}
+
+.search-row button:hover:not(:disabled) {
+  text-decoration: underline;
+  text-underline-offset: 0.25em;
+}
+
+.search-row button:active:not(:disabled) {
+  opacity: 0.8;
+}
+
+.search-row button:disabled {
+  cursor: default;
+}
+
+/* Keeps its height when empty, so the answer below never jumps. */
+.search-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.5rem;
+  min-height: 2.75rem;
+  color: var(--ink-soft);
+}
+
+.search-foot p {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.search-foot [data-error="true"] {
+  color: var(--error);
+}
+
+.search-foot .text-button {
+  flex: none;
+}
+
+.text-button {
+  min-height: 2.75rem;
+  padding: 0;
+  border: 0;
+  background: none;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.25em;
+  cursor: pointer;
+}
+
+.text-button:disabled {
+  color: var(--ink-soft);
+  cursor: default;
+}
+
+.lookup:focus {
+  outline: none;
+}
+
+.answer {
+  container-type: inline-size;
+  margin-top: clamp(0.25rem, 2vh, 1.25rem);
+}
+
+/* The previous answer fades only when the next one takes a moment. */
+.lookup[data-stale="true"] :is(.answer, .map, .details) {
+  opacity: 0.4;
+  transition: opacity 160ms ease 200ms;
+}
+
+.answer-label {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 2.75rem;
+}
+
+.answer h1 {
+  font-family: var(--display);
+  /* Fits one line whatever the length; only a long IPv6 on a phone wraps. */
+  font-size: clamp(2rem, calc(100cqi / (var(--chars) * 0.46)), 6.5rem);
+  font-weight: 400;
+  line-height: 1.1;
+  overflow-wrap: anywhere;
+}
+
+.answer-message {
+  margin-top: 0.75rem;
+  max-width: 55ch;
+}
+
+.facts {
+  margin-top: clamp(1.25rem, 4vh, 2.5rem);
+  border-bottom: 1px solid var(--rule);
+}
+
+.facts > div,
+.detail-rows > div {
+  display: grid;
+  grid-template-columns: clamp(6.5rem, 26%, 9.5rem) minmax(0, 1fr);
+  gap: 1rem;
+}
+
+.facts > div {
+  padding-block: 0.7rem;
+  border-top: 1px solid var(--rule);
+}
+
+dt {
+  color: var(--ink-soft);
+}
+
+dd {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+dd small {
+  display: block;
+  color: var(--ink-soft);
+  font-size: 0.875rem;
+}
+
+/* Map */
+
+.duotone-defs {
+  position: absolute;
+}
+
+.map {
+  position: relative;
+  height: 20rem;
+  border-block: 1px solid var(--rule);
+}
+
+@media (max-width: 59.99rem) {
+  .map[data-empty="true"] {
+    height: auto;
+  }
+
+  .map[data-empty="true"] figcaption {
+    position: static;
+    border-top: 0;
+    padding-inline: var(--gutter);
+  }
+}
+
+.map-canvas {
+  height: 100%;
+  filter: url(#duotone);
+}
+
+.map .leaflet-container {
+  background: var(--paper);
+}
+
+.map-pin {
+  border: 2px solid var(--paper);
+  border-radius: 50%;
+  background: var(--ink);
+  box-shadow: 0 0 0 2px var(--ink);
+}
+
+.map figcaption {
+  position: absolute;
+  z-index: 500;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0 1rem;
+  padding: 0.5rem 1rem;
+  border-top: 1px solid var(--rule);
+  background: var(--paper);
+  font-size: 0.875rem;
+}
+
+/* Details */
+
+.details h2 {
+  padding-block: 1.25rem 0.75rem;
+  color: var(--ink-soft);
+  font-size: 1rem;
+  font-weight: 400;
+}
+
+.details details {
+  border-top: 1px solid var(--rule);
+}
+
+.details summary {
+  display: grid;
+  grid-template-columns: clamp(6.5rem, 26%, 9.5rem) minmax(0, 1fr) 1rem;
+  gap: 1rem;
+  align-items: center;
+  min-height: 3rem;
+  cursor: pointer;
+  list-style: none;
+}
+
+.details summary::-webkit-details-marker {
+  display: none;
+}
+
+.details summary::after {
+  content: "+";
+  text-align: right;
+}
+
+.details [open] > summary::after {
+  content: "\2212";
+}
+
+.details summary:hover .detail-title {
+  text-decoration: underline;
+  text-underline-offset: 0.25em;
+}
+
+.detail-preview {
+  overflow: hidden;
+  color: var(--ink-soft);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.details [open] .detail-preview {
+  visibility: hidden;
+}
+
+.detail-body {
+  padding-block: 0.25rem 1.5rem;
+}
+
+.detail-rows {
+  display: grid;
+  gap: 0.6rem;
+}
+
+.detail-body pre {
+  overflow: hidden auto;
+  max-height: 26rem;
+  padding: 1rem;
+  border: 1px solid var(--rule);
+  font-family: var(--mono);
+  font-size: 0.875rem;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+  overscroll-behavior: contain;
+}
+
+/* Footer */
+
+.site-footer {
+  display: grid;
+  gap: 0.75rem;
+  margin-top: 2rem;
+  padding-block: 1.5rem 2.5rem;
+  border-top: 1px solid var(--rule);
+  color: var(--ink-soft);
+  font-size: 0.875rem;
+}
+
+.site-footer p {
+  max-width: 65ch;
+}
+
+@media (min-width: 60rem) {
+  .site-header {
+    position: sticky;
+    z-index: 1000;
+    top: 0;
+    background: var(--paper);
+  }
+
+  .lookup {
+    grid-template-columns: minmax(0, 1fr) 46vw;
+    /* A whole-pixel map column keeps the map tiles free of hairline gaps. */
+    grid-template-columns: minmax(0, 1fr) round(down, 46vw, 2px);
+    grid-template-rows: auto 1fr;
+    min-height: calc(100svh - var(--header));
+  }
+
+  .map {
+    grid-area: 1 / 2 / 3 / 3;
+    position: sticky;
+    top: var(--header);
+    height: calc(100svh - var(--header));
+    border-block: 0;
+    border-left: 1px solid var(--rule);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    transition: none !important;
+  }
+}
+
+/* API page */
+
+.api {
+  max-width: 72rem;
+  margin-inline: auto;
+  padding: clamp(2rem, 6vh, 4rem) var(--gutter) 0;
+}
+
+.api h1,
+.api h2 {
+  font-family: var(--display);
+  font-weight: 400;
+  line-height: 1.1;
+}
+
+.api h1 {
+  font-size: clamp(3rem, 8vw, 5.5rem);
+}
+
+.api h2 {
+  margin: 3.5rem 0 1rem;
+  font-size: 2.25rem;
+}
+
+.api-intro {
+  margin-top: 1rem;
+  max-width: 55ch;
+}
+
+.api-error {
+  color: var(--error);
+}
+
+.endpoints {
+  margin-top: 2.5rem;
+  border-bottom: 1px solid var(--rule);
+}
+
+.endpoints li {
+  display: grid;
+  gap: 0.25rem 2rem;
+  padding-block: 0.8rem;
+  border-top: 1px solid var(--rule);
+}
+
+.endpoints span {
+  color: var(--ink-soft);
+}
+
+.endpoints code {
+  font-family: var(--mono);
+  overflow-wrap: anywhere;
+}
+
+@media (min-width: 48rem) {
+  .endpoints li {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+}
+
+/* Swagger UI ships its own colors and fonts, and its stylesheet loads after
+   this one. The `body` prefix lets these rules win. */
+
+body .swagger-ui,
+body .swagger-ui :is(h1, h2, h3, h4, h5, p, a, table, label, button, input, select, textarea, code, span, div, td, th, li, svg) {
+  color: var(--ink) !important;
+  font-family: var(--mono) !important;
+  text-shadow: none !important;
+}
+
+body .swagger-ui svg {
+  fill: currentColor;
+}
+
+body .swagger-ui .wrapper {
+  max-width: none;
+  padding: 0;
+}
+
+body .swagger-ui .wrapper .col-12 {
+  padding: 0;
+}
+
+body .swagger-ui .opblock-tag {
+  padding-inline: 0;
+  border-color: var(--rule);
+  font-size: 1rem;
+  font-weight: 400;
+}
+
+body .swagger-ui .opblock-tag small {
+  padding-left: 1.5rem;
+}
+
+body .swagger-ui section.models h4 {
+  font-size: 1rem;
+}
+
+body .swagger-ui :is(.opblock-summary-path, .opblock-summary-method, section.models h4, section.models h4 span) {
+  font-weight: 400;
+}
+
+body .swagger-ui .information-container,
+body .swagger-ui .scheme-container {
+  display: none;
+}
+
+body .swagger-ui :is(.opblock, .opblock-summary, .opblock-section-header, .opblock-body, .btn, input, select, textarea, .model-box, section.models, .model-container, .responses-inner, .highlight-code, .microlight, .curl) {
+  border-color: var(--rule) !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+}
+
+body .swagger-ui :is(.btn, input, select, textarea) {
+  border: 1px solid var(--ink) !important;
+}
+
+body .swagger-ui :is(.opblock-summary-method, .btn.execute) {
+  border-radius: 0 !important;
+  color: var(--paper) !important;
+  background: var(--ink) !important;
+}

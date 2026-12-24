@@ -1,0 +1,88 @@
+name: Refresh location data
+
+# The databases are downloaded while the site is built, so a new monthly DB-IP
+# release reaches visitors only after a rebuild. This asks the live site which
+# release it uses and, when a newer one is out, pushes an empty commit: Vercel
+# rebuilds the site from it. The run fails, and GitHub sends an e-mail, if the
+# new data does not show up on the site. The next daily run then tries again.
+
+on:
+  schedule:
+    - cron: "17 8 1-10 * *"
+  workflow_dispatch:
+    inputs:
+      force:
+        description: Rebuild even if the live data is current
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+
+concurrency:
+  group: ${{ github.workflow }}
+
+env:
+  LOOKUP_URL: https://ip.aliyilmaz.co/api/lookup?target=8.8.8.8
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - name: Compare the live data with the newest release
+        id: check
+        env:
+          FORCE: ${{ inputs.force }}
+        run: |
+          month=$(date -u +%Y-%m)
+          live=$(curl -fsS --retry 5 --retry-all-errors --max-time 60 "$LOOKUP_URL" | jq -er '.location.lastUpdated[0:7]')
+          echo "Live data: $live, this month: $month"
+
+          released=true
+          for edition in dbip-city-lite dbip-asn-lite; do
+            url="https://download.db-ip.com/free/$edition-$month.mmdb.gz"
+            code=$(curl -sS --retry 3 --max-time 60 -o /dev/null -I -w '%{http_code}' "$url")
+            echo "$edition $month: HTTP $code"
+            [ "$code" = 200 ] || released=false
+          done
+
+          rebuild=false
+          if [ "$released" = true ] && { [[ "$live" < "$month" ]] || [ "$FORCE" = true ]; }; then
+            rebuild=true
+          fi
+          echo "Rebuild: $rebuild"
+          echo "month=$month" >> "$GITHUB_OUTPUT"
+          echo "rebuild=$rebuild" >> "$GITHUB_OUTPUT"
+
+      - name: Check out repository
+        if: steps.check.outputs.rebuild == 'true'
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Ask Vercel for a rebuild
+        if: steps.check.outputs.rebuild == 'true'
+        env:
+          MONTH: ${{ steps.check.outputs.month }}
+        run: |
+          # Vercel only builds commits whose author has access to the project.
+          git config user.name "Ali Yilmaz"
+          git config user.email "73197677+aliyilmazco@users.noreply.github.com"
+          git commit --allow-empty -m "chore: rebuild with the $MONTH location data"
+          git push
+
+      - name: Wait until the live site uses the new data
+        if: steps.check.outputs.rebuild == 'true'
+        env:
+          MONTH: ${{ steps.check.outputs.month }}
+        run: |
+          # One request a minute stays under the site's own rate limit.
+          for attempt in $(seq 1 15); do
+            sleep 60
+            live=$(curl -fsS --max-time 60 "$LOOKUP_URL" | jq -r '.location.lastUpdated[0:7]') || live=unknown
+            echo "Attempt $attempt: $live"
+            if [ "$live" = "$MONTH" ]; then
+              exit 0
+            fi
+          done
+          echo "::error::The live site still does not use the $MONTH data"
+          exit 1
